@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   AlertCircle
 } from 'lucide-react'
+import { useCountUp } from '../hooks/useCountUp'
 
 export default function OverviewCards({ stats, onSelectCardTab }) {
   const { camera, acoustic, wildlife, incidents, connectivity } = stats
@@ -16,12 +17,28 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
   const activeIncidents = incidents?.active || 0
   const totalWildlife = wildlife?.totalDetections || 0
 
+  const animCameraOnline = useCountUp(camera?.online || 0)
+  const animAcousticOnline = useCountUp(acoustic?.online || 0)
+  const animWildlife = useCountUp(totalWildlife)
+  const animActiveIncidents = useCountUp(activeIncidents)
+  const animOfflineCount = useCountUp(offlineCount)
+
+  const handleCardKeyDown = (tab) => (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onSelectCardTab?.(tab)
+    }
+  }
+
   return (
     <section className="kpi-grid-5">
       {/* 1. Cameras Online */}
       <div
         className="kpi-card"
+        role="button"
+        tabIndex={0}
         onClick={() => onSelectCardTab && onSelectCardTab('sensors')}
+        onKeyDown={handleCardKeyDown('sensors')}
         title="View optical camera traps"
       >
         <div className="kpi-header">
@@ -33,7 +50,7 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
 
         <div className="kpi-metric-row">
           <span className="kpi-value">
-            {camera?.online}{' '}
+            {animCameraOnline}{' '}
             <span className="kpi-sub-total">/ {camera?.total}</span>
           </span>
           <span className={`kpi-status-badge ${camera?.offline === 0 ? 'success' : 'warning'}`}>
@@ -53,7 +70,10 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
       {/* 2. Acoustics Online */}
       <div
         className="kpi-card"
+        role="button"
+        tabIndex={0}
         onClick={() => onSelectCardTab && onSelectCardTab('sensors')}
+        onKeyDown={handleCardKeyDown('sensors')}
         title="View bio-acoustic microphone array"
       >
         <div className="kpi-header">
@@ -65,7 +85,7 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
 
         <div className="kpi-metric-row">
           <span className="kpi-value">
-            {acoustic?.online}{' '}
+            {animAcousticOnline}{' '}
             <span className="kpi-sub-total">/ {acoustic?.total}</span>
           </span>
           <span className={`kpi-status-badge ${acoustic?.offline === 0 ? 'success' : 'warning'}`}>
@@ -85,7 +105,10 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
       {/* 3. Wildlife Detections */}
       <div
         className="kpi-card"
+        role="button"
+        tabIndex={0}
         onClick={() => onSelectCardTab && onSelectCardTab('wildlife')}
+        onKeyDown={handleCardKeyDown('wildlife')}
         title="View logged wildlife detections"
       >
         <div className="kpi-header">
@@ -96,7 +119,7 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
         </div>
 
         <div className="kpi-metric-row">
-          <span className="kpi-value">{totalWildlife}</span>
+          <span className="kpi-value">{animWildlife}</span>
           <span className="kpi-status-badge neutral">
             {wildlife?.uniqueSpeciesCount} Species
           </span>
@@ -111,7 +134,10 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
       {/* 4. Active Incidents */}
       <div
         className="kpi-card"
+        role="button"
+        tabIndex={0}
         onClick={() => onSelectCardTab && onSelectCardTab('threats')}
+        onKeyDown={handleCardKeyDown('threats')}
         title="View active threat alerts"
       >
         <div className="kpi-header">
@@ -123,7 +149,7 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
 
         <div className="kpi-metric-row">
           <span className={`kpi-value ${activeIncidents > 0 ? 'critical-text' : ''}`}>
-            {activeIncidents}
+            {animActiveIncidents}
           </span>
           <span className={`kpi-status-badge ${activeIncidents > 0 ? 'critical' : 'success'}`}>
             {activeIncidents > 0 ? <AlertTriangle size={10} /> : <CheckCircle2 size={10} />}
@@ -144,7 +170,10 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
       {/* 5. Offline Sensors */}
       <div
         className="kpi-card"
+        role="button"
+        tabIndex={0}
         onClick={() => onSelectCardTab && onSelectCardTab('sensors')}
+        onKeyDown={handleCardKeyDown('sensors')}
         title="View offline hardware sensors"
       >
         <div className="kpi-header">
@@ -156,7 +185,7 @@ export default function OverviewCards({ stats, onSelectCardTab }) {
 
         <div className="kpi-metric-row">
           <span className={`kpi-value ${offlineCount > 0 ? 'warning-text' : ''}`}>
-            {offlineCount}
+            {animOfflineCount}
           </span>
           <span className={`kpi-status-badge ${offlineCount === 0 ? 'success' : 'warning'}`}>
             {offlineCount === 0 ? 'Optimal' : `${offlineCount} Offline`}

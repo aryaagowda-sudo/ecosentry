@@ -192,6 +192,9 @@ export default function ThreatAlertsPanel({
                   )}
                   <span className="code-id-cell">{alert.id}</span>
                   <span className={`status-tag ${alert.priority}`}>
+                    {alert.priority === 'critical' && alert.status === 'active' && (
+                      <span className="critical-pulse-dot es-status-pulse" aria-hidden="true" />
+                    )}
                     {alert.priority}
                   </span>
                   <span className={`status-tag ${alert.status}`}>
@@ -250,7 +253,7 @@ export default function ThreatAlertsPanel({
               <div className="alert-actions-toolbar">
                 {alert.status === 'active' && (
                   <button
-                    className="btn-action-sm primary-ack"
+                    className="btn-action-sm primary-ack es-btn-press"
                     onClick={() => onAcknowledge(alert.id)}
                     title="Acknowledge alert and take ownership"
                   >
@@ -261,7 +264,7 @@ export default function ThreatAlertsPanel({
 
                 {alert.status === 'acknowledged' && (
                   <button
-                    className="btn-action-sm primary-resolve"
+                    className="btn-action-sm primary-resolve es-btn-press"
                     onClick={() => onResolve(alert.id)}
                     title="Mark event investigated and resolved"
                   >
@@ -287,7 +290,7 @@ export default function ThreatAlertsPanel({
 
                 {/* View Location in 3D */}
                 <button
-                  className="btn-action-sm"
+                  className="btn-action-sm es-btn-press"
                   onClick={() => (onViewOnMap ? onViewOnMap(alert) : onInspectEvent(alert))}
                   title="Center and highlight in 3D Forest Reserve"
                 >
@@ -296,7 +299,7 @@ export default function ThreatAlertsPanel({
                 </button>
 
                 <button
-                  className="btn-action-sm"
+                  className="btn-action-sm es-btn-press"
                   onClick={() => onInspectEvent(alert)}
                   title="View full event parameters"
                 >

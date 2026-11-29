@@ -56,6 +56,7 @@ import {
 } from './services/authService'
 
 import './App.css'
+import './styles/upgrades.css'
 
 export default function App() {
   const [session, setSession] = useState(() => {
@@ -125,11 +126,15 @@ export default function App() {
     useEffect(() => {
     if (!isSupabaseConfigured) return;
     async function testConnection() {
-      const { data, error } = await supabase.from('nodes').select('*').catch((err) => ({ data: null, error: err }));
-      if (error) {
-        console.error('Supabase Connection Error:', error.message);
-      } else {
-        console.log('Successfully connected to Supabase! Nodes:', data);
+      try {
+        const { data, error } = await supabase.from('nodes').select('*');
+        if (error) {
+          console.error('Supabase Connection Error:', error.message);
+        } else {
+          console.log('Successfully connected to Supabase! Nodes:', data);
+        }
+      } catch (err) {
+        console.error('Supabase Connection Error:', err?.message || err);
       }
     }
     testConnection();
@@ -870,7 +875,7 @@ export default function App() {
         <main className={`content-body ${activeNav === 'tactical' ? 'content-body-tactical' : ''}`}>
           {/* TAB: OVERVIEW (Default Security Command Center) */}
           {activeNav === 'overview' && (
-            <>
+            <div className="es-page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
               {/* 1. Page Introduction Header */}
               <div className="overview-page-intro">
                 <div className="intro-text-column">
@@ -882,7 +887,7 @@ export default function App() {
                 </div>
                 <div className="intro-actions-column">
                   <button
-                    className="btn-export-summary"
+                    className="btn-export-summary es-btn-press"
                     onClick={handleExportSummary}
                     title="Export reserve operations audit report as JSON"
                   >
@@ -961,12 +966,12 @@ export default function App() {
                 <span>EcoSentry Wildlife Intelligence Platform • Simulated telemetry & acoustic classifications for academic demonstration.</span>
                 <span className="footer-coords">Simulated Datum: WGS84 • 12.450°N, 76.140°E</span>
               </footer>
-            </>
+            </div>
           )}
 
           {/* TAB: 3D FOREST MAP (Expanded View) */}
           {activeNav === 'map' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, minHeight: 0 }}>
+            <div className="es-page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, minHeight: 0 }}>
               <ForestMapContainer
                 zones={SIMULATED_ZONES}
                 trails={ANIMAL_TRAILS}
@@ -993,7 +998,7 @@ export default function App() {
 
           {/* TAB: TACTICAL ROUTING & MESH NETWORK MAP */}
           {activeNav === 'tactical' && (
-            <div className="tactical-fullscreen-wrapper">
+            <div className="tactical-fullscreen-wrapper es-page-enter">
               <TacticalRoutingView
                 sensors={meshSensors}
                 setSensors={setMeshSensors}
@@ -1019,7 +1024,7 @@ export default function App() {
 
           {/* TAB: THREAT ALERTS */}
           {activeNav === 'threats' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="es-page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <OverviewCards
                 stats={stats}
                 onSelectCardTab={(tab) => setActiveNav(tab)}
@@ -1037,20 +1042,22 @@ export default function App() {
 
           {/* TAB: INCIDENT HISTORY */}
           {activeNav === 'history' && (
-            <IncidentHistoryTable
-              events={events}
-              zones={SIMULATED_ZONES}
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              onAcknowledge={handleAcknowledge}
-              onResolve={handleResolve}
-              onInspectEvent={handleInspectEvent}
-            />
+            <div className="es-page-enter">
+              <IncidentHistoryTable
+                events={events}
+                zones={SIMULATED_ZONES}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                onAcknowledge={handleAcknowledge}
+                onResolve={handleResolve}
+                onInspectEvent={handleInspectEvent}
+              />
+            </div>
           )}
 
           {/* TAB: SENSOR MANAGEMENT */}
           {activeNav === 'sensors' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="es-page-enter" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <OverviewCards
                 stats={stats}
                 onSelectCardTab={(tab) => setActiveNav(tab)}
@@ -1066,31 +1073,37 @@ export default function App() {
 
           {/* TAB: WILDLIFE DETECTIONS */}
           {activeNav === 'wildlife' && (
-            <WildlifeDetectionsView
-              events={events}
-              zones={SIMULATED_ZONES}
-              onInspectEvent={handleInspectEvent}
-              onViewOnMap={handleViewOnMap}
-            />
+            <div className="es-page-enter">
+              <WildlifeDetectionsView
+                events={events}
+                zones={SIMULATED_ZONES}
+                onInspectEvent={handleInspectEvent}
+                onViewOnMap={handleViewOnMap}
+              />
+            </div>
           )}
 
           {/* TAB: OPERATIONS ANALYTICS */}
           {activeNav === 'analytics' && (
-            <AnalyticsView
-              stats={stats}
-              events={events}
-              sensors={sensors}
-              zones={SIMULATED_ZONES}
-            />
+            <div className="es-page-enter">
+              <AnalyticsView
+                stats={stats}
+                events={events}
+                sensors={sensors}
+                zones={SIMULATED_ZONES}
+              />
+            </div>
           )}
 
           {/* TAB: SETTINGS & CALIBRATION */}
           {activeNav === 'settings' && (
-            <SettingsView
-              emailNotificationMode={emailNotificationMode}
-              setEmailNotificationMode={handleSetEmailNotificationMode}
-              currentRole={currentRole}
-            />
+            <div className="es-page-enter">
+              <SettingsView
+                emailNotificationMode={emailNotificationMode}
+                setEmailNotificationMode={handleSetEmailNotificationMode}
+                currentRole={currentRole}
+              />
+            </div>
           )}
         </main>
       </div>
@@ -1109,7 +1122,7 @@ export default function App() {
 
       {/* BASE STATION PACKET RECEIPT & EMAIL SENT NOTIFICATION TOAST */}
       {baseDeliveryToast && (
-        <div className="base-delivery-alert-toast" role="alert">
+        <div className="base-delivery-alert-toast es-toast-enter" role="alert">
           <div className="toast-pulse-cyan" />
           <div className="toast-content-col">
             <span className="toast-title-bold">{baseDeliveryToast.title}</span>

@@ -17,12 +17,14 @@ import {
   Mail,
   MailCheck,
   MailX,
-  Share2
+  Share2,
+  Cpu
 } from 'lucide-react'
 
 import ForestCanvas from './ForestCanvas'
 import SimulatedForestMap from '../SimulatedForestMap' // Preserved 2D tactical view
 import IncidentToolbox from './IncidentToolbox'
+import AIAcousticDetectorModal from '../AIAcousticDetectorModal'
 import { getZoneFromGridCoords, gridToSimulatedLatLng } from './terrainHelper'
 import { isEmailConfigured, DEFAULT_EMAIL_NOTIFICATION_MODE } from '../../services/emailService'
 
@@ -58,6 +60,7 @@ export default function ForestMapContainer({
 
   // Incident Toolbox Collapsible State (Default open so user immediately sees the draggable cards)
   const [isToolboxOpen, setIsToolboxOpen] = useState(true)
+  const [isAIDetectorOpen, setIsAIDetectorOpen] = useState(false)
 
   // Drag and Drop Placement States
   const [draggingItem, setDraggingItem] = useState(null)
@@ -388,6 +391,16 @@ export default function ForestMapContainer({
         </div>
 
         <div className="subtoolbar-right">
+          {/* AI Acoustic Threat Detector Button */}
+          <button
+            className={`toolbox-header-toggle-btn ${isAIDetectorOpen ? 'active' : ''}`}
+            onClick={() => setIsAIDetectorOpen(true)}
+            title="Classify audio with YAMNet TensorFlow.js & dispatch to mesh"
+          >
+            <Cpu size={13} />
+            <span>AI Acoustic</span>
+          </button>
+
           {/* Incident Toolbox Toggle Button */}
           <button
             className={`toolbox-header-toggle-btn ${isToolboxOpen ? 'active' : ''}`}
@@ -636,6 +649,13 @@ export default function ForestMapContainer({
           </div>
         </div>
       )}
+
+      {/* 7. Module A: AI Acoustic Threat Detector Modal */}
+      <AIAcousticDetectorModal
+        isOpen={isAIDetectorOpen}
+        onClose={() => setIsAIDetectorOpen(false)}
+        onDispatchToMesh={onAddIncident}
+      />
     </div>
   )
 }

@@ -1,0 +1,187 @@
+/* ==========================================================================
+   EcoSentry Global Motion & Interaction System
+   Restrained, GPU-accelerated, enterprise-grade motion tokens and utilities.
+   ========================================================================== */
+
+:root {
+  /* Easing Curves */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-std: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Motion Durations */
+  --dur-micro: 150ms;
+  --dur-button: 170ms;
+  --dur-card: 210ms;
+  --dur-page: 220ms;
+  --dur-modal: 240ms;
+  --dur-sidebar: 250ms;
+}
+
+/* Accessible Keyboard Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--accent-green, #245E45);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-green, #245E45);
+  outline-offset: 2px;
+}
+
+/* Page / View Entrance Transition (transform + opacity only) */
+@keyframes esPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.es-page-enter {
+  animation: esPageEnter var(--dur-page) var(--ease-out-expo) both;
+}
+
+/* Modal Backdrop & Panel Transitions */
+@keyframes esBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes esModalPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.es-modal-backdrop {
+  animation: esBackdropFadeIn var(--dur-modal) var(--ease-out-expo) both;
+}
+
+.es-modal-panel {
+  animation: esModalPanelEnter var(--dur-modal) var(--ease-out-expo) both;
+}
+
+/* Subtle Critical Alert Indicator Pulse (dot only, never whole card) */
+@keyframes esStatusPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.es-status-pulse {
+  animation: esStatusPulse 2s var(--ease-in-out-std) infinite;
+}
+
+/* Toast Notification Entrance */
+@keyframes esToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.es-toast-enter {
+  animation: esToastSlideIn var(--dur-modal) var(--ease-out-expo) both;
+}
+
+/* Lightweight Skeleton Shimmer */
+@keyframes esSkeletonShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.es-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--border-subtle, #EBEFEB);
+  border-radius: var(--radius-sm, 6px);
+}
+
+.es-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: esSkeletonShimmer 1.4s var(--ease-in-out-std) infinite;
+}
+
+/* Interactive Button Micro-interaction */
+.es-btn-press {
+  transition:
+    background-color var(--dur-button) var(--ease-out-expo),
+    border-color var(--dur-button) var(--ease-out-expo),
+    color var(--dur-button) var(--ease-out-expo),
+    transform var(--dur-micro) var(--ease-out-expo),
+    box-shadow var(--dur-button) var(--ease-out-expo);
+}
+
+.es-btn-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.es-btn-press:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: PREFERS-REDUCED-MOTION
+   Replaces spatial/looping animations with minimal opacity transitions.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .es-page-enter,
+  .es-modal-backdrop,
+  .es-modal-panel,
+  .es-toast-enter {
+    animation: none !important;
+  }
+
+  .es-status-pulse,
+  .es-skeleton::after {
+    animation: none !important;
+  }
+}

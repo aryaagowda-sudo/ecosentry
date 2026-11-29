@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   MapPin,
   Clock,
@@ -17,6 +17,15 @@ export default function PostDropIncidentModal({
   onConfirm,
   onCancel
 }) {
+  useEffect(() => {
+    if (!pendingDrop) return
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onCancel?.()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [pendingDrop, onCancel])
+
   if (!pendingDrop) return null
 
   const { item, zone, gridCoords, latLng, timestamp } = pendingDrop
@@ -66,8 +75,13 @@ export default function PostDropIncidentModal({
   }
 
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="post-drop-modal-box" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="modal-overlay es-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      onClick={onCancel}
+    >
+      <div className="post-drop-modal-box es-modal-panel" onClick={(e) => e.stopPropagation()}>
         {/* Modal Header */}
         <div className="post-drop-modal-header">
           <div className="header-left">

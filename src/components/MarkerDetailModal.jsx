@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   X,
   MapPin,
@@ -15,8 +15,11 @@ import {
   Move,
   Edit2,
   Trash2,
-  Save
+  Save,
+  Volume2,
+  Cpu
 } from 'lucide-react'
+import { getAudioEvidence } from '../services/audioEvidenceService'
 
 export default function MarkerDetailModal({
   selectedItem,
@@ -33,6 +36,45 @@ export default function MarkerDetailModal({
   const [editDescription, setEditDescription] = useState('')
   const [editPriority, setEditPriority] = useState('high')
   const [editStatus, setEditStatus] = useState('active')
+  const [evidenceAudioUrl, setEvidenceAudioUrl] = useState(null)
+
+  const evidenceId = selectedItem?.data?.evidenceId
+  const remoteEvidenceUrl = selectedItem?.data?.evidenceUrl
+
+  useEffect(() => {
+    let active = true
+    let objectUrl = null
+
+    async function loadEvidence() {
+      if (!evidenceId) {
+        setEvidenceAudioUrl(remoteEvidenceUrl || null)
+        return
+      }
+      const rec = await getAudioEvidence(evidenceId)
+      if (!active) return
+      if (rec?.blob) {
+        objectUrl = URL.createObjectURL(rec.blob)
+        setEvidenceAudioUrl(objectUrl)
+      } else {
+        setEvidenceAudioUrl(remoteEvidenceUrl || null)
+      }
+    }
+
+    loadEvidence()
+    return () => {
+      active = false
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [evidenceId, remoteEvidenceUrl])
+
+  useEffect(() => {
+    if (!selectedItem) return
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedItem, onClose])
 
   if (!selectedItem) return null
 
@@ -62,8 +104,13 @@ export default function MarkerDetailModal({
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-dialog-box" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="modal-overlay es-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div className="modal-dialog-box es-modal-panel" onClick={(e) => e.stopPropagation()}>
         {/* Modal Header */}
         <div className="modal-dialog-header">
           <div className="modal-dialog-title">
@@ -267,7 +314,38 @@ export default function MarkerDetailModal({
                         <span className="val">{data.source}</span>
                       </div>
                     )}
+                    {data.aiPrediction && (
+                      <div className="meta-field" style={{ gridColumn: 'span 2' }}>
+                        <span className="lbl" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <Cpu size={11} /> AI Model Classification
+                        </span>
+                        <span className="val" style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}>
+                          {data.aiPrediction.classification?.toUpperCase()} ({Math.round((data.aiPrediction.confidence || 0) * 100)}%) • {data.aiPrediction.model_version}
+                        </span>
+                      </div>
+                    )}
                   </div>
+
+                  {/* Audio Evidence Playback (Module A5) */}
+                  {evidenceAudioUrl && (
+                    <div
+                      style={{
+                        padding: '10px 12px',
+                        backgroundColor: 'var(--bg-surface)',
+                        border: '1px solid var(--border-standard)',
+                        borderRadius: 8,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 6
+                      }}
+                    >
+                      <div style={{ fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Volume2 size={13} style={{ color: 'var(--accent-teal)' }} />
+                        <span>Recorded Acoustic Evidence ({data.evidenceId})</span>
+                      </div>
+                      <audio controls src={evidenceAudioUrl} style={{ width: '100%', height: 32 }} />
+                    </div>
+                  )}
 
                   {/* Scientific & Academic Disclaimer */}
                   <div className="notice-box-warning">

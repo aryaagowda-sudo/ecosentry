@@ -11,9 +11,6 @@ import {
   Eye,
   ChevronLeft,
   ChevronRight,
-  CheckCircle2,
-  AlertTriangle,
-  Layers,
   Share2
 } from 'lucide-react'
 
@@ -29,25 +26,28 @@ export default function Sidebar({ activeNav, setActiveNav, stats }) {
   const acousticTotal = stats?.acoustic?.total || 0
 
   return (
-    <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
+    <aside
+      className={`sidebar ${collapsed ? 'collapsed' : ''}`}
+      aria-label="Primary navigation"
+    >
       {/* Top Header */}
       <div className="sidebar-header">
         <div className="brand-wrapper" title="EcoSentry Wildlife Intelligence">
           <div className="brand-icon">
             <Shield size={18} strokeWidth={2.2} />
           </div>
-          {!collapsed && (
-            <div className="brand-details">
-              <span className="brand-title">EcoSentry</span>
-              <span className="brand-subtitle">WILDLIFE INTELLIGENCE</span>
-            </div>
-          )}
+          <div className="brand-details" aria-hidden={collapsed}>
+            <span className="brand-title">EcoSentry</span>
+            <span className="brand-subtitle">WILDLIFE INTELLIGENCE</span>
+          </div>
         </div>
 
         <button
-          className="btn-sidebar-toggle"
-          onClick={() => setCollapsed(!collapsed)}
+          className="btn-sidebar-toggle es-btn-press"
+          onClick={() => setCollapsed((prev) => !prev)}
           title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+          aria-label={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+          aria-expanded={!collapsed}
         >
           {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
@@ -57,16 +57,17 @@ export default function Sidebar({ activeNav, setActiveNav, stats }) {
       <nav className="sidebar-nav">
         {/* OPERATIONS SECTION */}
         <div className="nav-section">
-          {!collapsed && <span className="nav-section-title">Operations</span>}
+          <span className="nav-section-title" aria-hidden={collapsed}>Operations</span>
 
           <button
             className={`nav-item ${activeNav === 'overview' ? 'active' : ''}`}
             onClick={() => setActiveNav('overview')}
             title="Overview Dashboard"
+            aria-current={activeNav === 'overview' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <Activity size={16} />
-              {!collapsed && <span className="nav-label">Overview</span>}
+              <Activity size={16} className="nav-item-icon" />
+              <span className="nav-label">Overview</span>
             </div>
           </button>
 
@@ -74,10 +75,11 @@ export default function Sidebar({ activeNav, setActiveNav, stats }) {
             className={`nav-item ${activeNav === 'map' ? 'active' : ''}`}
             onClick={() => setActiveNav('map')}
             title="3D Forest Surveillance Map"
+            aria-current={activeNav === 'map' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <Compass size={16} />
-              {!collapsed && <span className="nav-label">3D Forest Map</span>}
+              <Compass size={16} className="nav-item-icon" />
+              <span className="nav-label">3D Forest Map</span>
             </div>
           </button>
 
@@ -85,10 +87,11 @@ export default function Sidebar({ activeNav, setActiveNav, stats }) {
             className={`nav-item ${activeNav === 'tactical' ? 'active' : ''}`}
             onClick={() => setActiveNav('tactical')}
             title="Tactical Mesh Network & Adaptive Dijkstra Routing"
+            aria-current={activeNav === 'tactical' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <Share2 size={16} style={{ color: activeNav === 'tactical' ? '#00f0ff' : undefined }} />
-              {!collapsed && <span className="nav-label">Tactical Routing</span>}
+              <Share2 size={16} className="nav-item-icon" />
+              <span className="nav-label">Tactical Routing</span>
             </div>
           </button>
 
@@ -96,13 +99,16 @@ export default function Sidebar({ activeNav, setActiveNav, stats }) {
             className={`nav-item ${activeNav === 'threats' ? 'active' : ''}`}
             onClick={() => setActiveNav('threats')}
             title="Threat & Anomaly Alerts"
+            aria-current={activeNav === 'threats' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <ShieldAlert size={16} />
-              {!collapsed && <span className="nav-label">Threat Alerts</span>}
+              <ShieldAlert size={16} className="nav-item-icon" />
+              <span className="nav-label">Threat Alerts</span>
             </div>
-            {!collapsed && activeThreatsCount > 0 && (
-              <span className="nav-counter critical">{activeThreatsCount}</span>
+            {activeThreatsCount > 0 && (
+              <span className="nav-counter critical" aria-label={`${activeThreatsCount} active threats`}>
+                {activeThreatsCount}
+              </span>
             )}
           </button>
 
@@ -110,117 +116,116 @@ export default function Sidebar({ activeNav, setActiveNav, stats }) {
             className={`nav-item ${activeNav === 'history' ? 'active' : ''}`}
             onClick={() => setActiveNav('history')}
             title="Incident History Log"
+            aria-current={activeNav === 'history' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <FileText size={16} />
-              {!collapsed && <span className="nav-label">Incident History</span>}
+              <FileText size={16} className="nav-item-icon" />
+              <span className="nav-label">Incident History</span>
             </div>
           </button>
         </div>
 
         {/* MONITORING SECTION */}
         <div className="nav-section">
-          {!collapsed && <span className="nav-section-title">Monitoring</span>}
+          <span className="nav-section-title" aria-hidden={collapsed}>Monitoring</span>
 
           <button
             className={`nav-item ${activeNav === 'sensors' ? 'active' : ''}`}
             onClick={() => setActiveNav('sensors')}
             title="Sensor Grid Management"
+            aria-current={activeNav === 'sensors' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <Radio size={16} />
-              {!collapsed && <span className="nav-label">Sensor Management</span>}
+              <Radio size={16} className="nav-item-icon" />
+              <span className="nav-label">Sensor Management</span>
             </div>
-            {!collapsed && (
-              <span className="nav-counter neutral">
-                {onlineSensors}/{totalSensors}
-              </span>
-            )}
+            <span className="nav-counter neutral">
+              {onlineSensors}/{totalSensors}
+            </span>
           </button>
 
           <button
             className={`nav-item ${activeNav === 'wildlife' ? 'active' : ''}`}
             onClick={() => setActiveNav('wildlife')}
             title="Wildlife Detections & Sighting Logs"
+            aria-current={activeNav === 'wildlife' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <Eye size={16} />
-              {!collapsed && <span className="nav-label">Wildlife Detections</span>}
+              <Eye size={16} className="nav-item-icon" />
+              <span className="nav-label">Wildlife Detections</span>
             </div>
-            {!collapsed && (
-              <span className="nav-counter neutral">
-                {stats?.wildlife?.totalDetections || 0}
-              </span>
-            )}
+            <span className="nav-counter neutral">
+              {stats?.wildlife?.totalDetections || 0}
+            </span>
           </button>
 
           <button
             className={`nav-item ${activeNav === 'analytics' ? 'active' : ''}`}
             onClick={() => setActiveNav('analytics')}
             title="Operations Analytics & Trends"
+            aria-current={activeNav === 'analytics' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <BarChart3 size={16} />
-              {!collapsed && <span className="nav-label">Analytics</span>}
+              <BarChart3 size={16} className="nav-item-icon" />
+              <span className="nav-label">Analytics</span>
             </div>
           </button>
         </div>
 
         {/* SYSTEM SECTION */}
         <div className="nav-section">
-          {!collapsed && <span className="nav-section-title">System</span>}
+          <span className="nav-section-title" aria-hidden={collapsed}>System</span>
 
           <button
             className={`nav-item ${activeNav === 'settings' ? 'active' : ''}`}
             onClick={() => setActiveNav('settings')}
             title="System Parameters & Calibration"
+            aria-current={activeNav === 'settings' ? 'page' : undefined}
           >
             <div className="nav-item-left">
-              <Sliders size={16} />
-              {!collapsed && <span className="nav-label">Settings</span>}
+              <Sliders size={16} className="nav-item-icon" />
+              <span className="nav-label">Settings</span>
             </div>
           </button>
         </div>
       </nav>
 
       {/* System Status Panel & Officer Card */}
-      {!collapsed && (
-        <div className="sidebar-footer">
-          <div className="system-status-card">
-            <div className="status-card-header">
-              <span>Telemetry Status</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--accent-green)' }}>
-                <span className="status-indicator-dot"></span>
-                ONLINE
-              </span>
-            </div>
-            <div className="status-row">
-              <span>Uptime:</span>
-              <span className="val">{stats?.connectivity?.uptimePct || 99}%</span>
-            </div>
-            <div className="status-row">
-              <span>Cameras:</span>
-              <span className="val">{cameraOnline}/{cameraTotal} Online</span>
-            </div>
-            <div className="status-row">
-              <span>Acoustic:</span>
-              <span className="val">{acousticOnline}/{acousticTotal} Online</span>
-            </div>
-            <div className="status-row">
-              <span>Forest Zones:</span>
-              <span className="val">4 Active</span>
-            </div>
+      <div className="sidebar-footer" aria-hidden={collapsed}>
+        <div className="system-status-card">
+          <div className="status-card-header">
+            <span>Telemetry Status</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--accent-green)' }}>
+              <span className="status-indicator-dot es-status-pulse" />
+              ONLINE
+            </span>
           </div>
-
-          <div className="officer-profile">
-            <div className="officer-avatar">EV</div>
-            <div className="officer-info">
-              <span className="officer-name">Elena Vance</span>
-              <span className="officer-role">Surveillance Lead • Sector 7</span>
-            </div>
+          <div className="status-row">
+            <span>Uptime:</span>
+            <span className="val">{stats?.connectivity?.uptimePct || 99}%</span>
+          </div>
+          <div className="status-row">
+            <span>Cameras:</span>
+            <span className="val">{cameraOnline}/{cameraTotal} Online</span>
+          </div>
+          <div className="status-row">
+            <span>Acoustic:</span>
+            <span className="val">{acousticOnline}/{acousticTotal} Online</span>
+          </div>
+          <div className="status-row">
+            <span>Forest Zones:</span>
+            <span className="val">4 Active</span>
           </div>
         </div>
-      )}
+
+        <div className="officer-profile">
+          <div className="officer-avatar">EV</div>
+          <div className="officer-info">
+            <span className="officer-name">Elena Vance</span>
+            <span className="officer-role">Surveillance Lead • Sector 7</span>
+          </div>
+        </div>
+      </div>
     </aside>
   )
 }

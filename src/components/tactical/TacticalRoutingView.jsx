@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
-import { Mail, AlertTriangle } from 'lucide-react'
+import { Mail, AlertTriangle, Cpu } from 'lucide-react'
 
 import TacticalCanvas from './TacticalCanvas.jsx'
 import TacticalTopOverlay from './TacticalTopOverlay.jsx'
@@ -7,6 +7,7 @@ import TacticalBottomOverlay from './TacticalBottomOverlay.jsx'
 import TacticalSidebar from './TacticalSidebar.jsx'
 import TacticalSensorPopup from './TacticalSensorPopup.jsx'
 import IncidentToolbox from '../forest3d/IncidentToolbox.jsx'
+import AIAcousticDetectorModal from '../AIAcousticDetectorModal.jsx'
 import { isLegitimateTacticalIncident } from '../../services/meshNetwork/incidentFiltering.js'
 import { getSuppressedSensorLabelIds } from '../../services/meshNetwork/popupPositioning.js'
 
@@ -174,6 +175,7 @@ export default function TacticalRoutingView({
 
   // 9. Incident Toolbox & Strict Drag-and-Drop Placement State
   const [isToolboxOpen, setIsToolboxOpen] = useState(true)
+  const [isAIDetectorOpen, setIsAIDetectorOpen] = useState(false)
   const [draggingItem, setDraggingItem] = useState(null)
   const [dragPointerPos, setDragPointerPos] = useState(null)
   const [dropToast, setDropToast] = useState(null)
@@ -595,6 +597,31 @@ export default function TacticalRoutingView({
 
         {/* 3D Interactive Tactical Canvas (No click-to-place terrain click handler) */}
         <main className="tactical-canvas-main">
+          <button
+            onClick={() => setIsAIDetectorOpen(true)}
+            title="Open Module A: AI Acoustic Threat Detector"
+            style={{
+              position: 'absolute',
+              top: 14,
+              right: 14,
+              zIndex: 25,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 12px',
+              borderRadius: 999,
+              border: '1px solid rgba(0, 240, 255, 0.45)',
+              backgroundColor: 'rgba(10, 22, 34, 0.88)',
+              color: '#00f0ff',
+              fontSize: 11.5,
+              fontWeight: 700,
+              cursor: 'pointer',
+              backdropFilter: 'blur(6px)'
+            }}
+          >
+            <Cpu size={14} />
+            <span>AI Acoustic Detector</span>
+          </button>
           <TacticalCanvas
             sensors={sensors}
             baseStation={baseStation}
@@ -762,6 +789,24 @@ export default function TacticalRoutingView({
           <span className="toast-text">{notificationToast}</span>
         </div>
       )}
+
+      {/* 5. MODULE A: AI ACOUSTIC THREAT DETECTOR */}
+      <AIAcousticDetectorModal
+        isOpen={isAIDetectorOpen}
+        onClose={() => setIsAIDetectorOpen(false)}
+        onDispatchToMesh={async (newIncident) => {
+          const res = await onAddIncident?.(newIncident)
+          if (res?.incident) {
+            setActiveIncident(res.incident)
+            setIsIncidentOverlayVisible(true)
+            setDismissedIncidentId(null)
+            if (res.incident.originatingSensorId) {
+              setSelectedNodeId(res.incident.originatingSensorId)
+            }
+          }
+          return res
+        }}
+      />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import {
   MapPin,
   Search,
@@ -42,6 +42,18 @@ export default function TopNav({
   const activeThreats = stats?.incidents?.active || 0
   const offlineSensors = stats?.connectivity?.offline || 0
   const breadcrumb = NAV_BREADCRUMBS[activeNav] || { section: 'Forest surveillance', label: 'Operations overview' }
+  const searchInputRef = useRef(null)
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   return (
     <header className="top-navbar">
@@ -98,11 +110,13 @@ export default function TopNav({
         <div className="header-search">
           <Search size={13} className="header-search-icon" />
           <input
+            ref={searchInputRef}
             type="text"
             className="header-search-input"
             placeholder="Search sensors, IDs, events..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search sensors, IDs, and events"
           />
           <span className="header-search-kbd">⌘K</span>
         </div>
@@ -127,17 +141,18 @@ export default function TopNav({
 
         {/* Threat Alert Notification Bell */}
         <button
-          className="header-btn"
+          className="header-btn es-btn-press"
           title={`Active Incidents: ${activeThreats} | Offline Sensors: ${offlineSensors}`}
           onClick={onOpenNotifications}
+          aria-label="Open threat notifications"
         >
           <Bell size={15} />
-          {activeThreats > 0 && <span className="notification-unread-dot" />}
+          {activeThreats > 0 && <span className="notification-unread-dot es-status-pulse" />}
         </button>
 
         {/* Simulate Incident Button */}
         <button
-          className="btn-simulate-event"
+          className="btn-simulate-event es-btn-press"
           onClick={onSimulateIncident}
           title="Simulate AI detection / boundary anomaly for demonstration"
         >
@@ -149,21 +164,6 @@ export default function TopNav({
         <div
           className={`role-indicator-badge role-${(currentRole || 'RANGER').toLowerCase()}`}
           title={`Active Session Role: ${currentRole || 'RANGER'}`}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-            padding: '4px 9px',
-            borderRadius: '4px',
-            fontSize: '11px',
-            fontWeight: 700,
-            letterSpacing: '0.6px',
-            textTransform: 'uppercase',
-            fontFamily: 'var(--font-mono, monospace)',
-            backgroundColor: currentRole === 'GUEST' ? 'rgba(245, 158, 11, 0.14)' : 'rgba(16, 185, 129, 0.14)',
-            border: `1px solid ${currentRole === 'GUEST' ? 'rgba(245, 158, 11, 0.45)' : 'rgba(16, 185, 129, 0.45)'}`,
-            color: currentRole === 'GUEST' ? '#f59e0b' : '#10b981'
-          }}
         >
           {currentRole === 'GUEST' ? <User size={12} /> : <ShieldCheck size={12} />}
           <span>{currentRole === 'GUEST' ? 'ROLE: GUEST' : 'ROLE: RANGER'}</span>
@@ -172,23 +172,9 @@ export default function TopNav({
         {/* Logout Button */}
         {onLogout && (
           <button
-            className="btn-logout-header"
+            className="btn-logout-header es-btn-press"
             onClick={onLogout}
             title="Sign out of EcoSentry"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              backgroundColor: 'var(--bg-card, #0f172a)',
-              border: '1px solid var(--border-standard, #334155)',
-              color: 'var(--text-secondary, #94a3b8)',
-              fontSize: '11px',
-              fontWeight: 600,
-              padding: '5px 10px',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease'
-            }}
           >
             <LogOut size={12} />
             <span>Logout</span>

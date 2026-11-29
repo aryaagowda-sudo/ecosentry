@@ -1,0 +1,14 @@
+{
+  "model_version": "ecosentry-audio-v1",
+  "classes": [
+    "chainsaw",
+    "gunshot",
+    "vehicle",
+    "human",
+    "forest",
+    "other"
+  ],
+  "sample_rate": 16000,
+  "window_samples": 15600,
+  "default_threshold": 0.65
+}
