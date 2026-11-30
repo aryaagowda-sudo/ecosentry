@@ -14,6 +14,7 @@ import os
 import zipfile
 from pathlib import Path
 import pandas as pd
+import numpy as np
 import requests
 import soundfile as sf
 from sklearn.model_selection import GroupShuffleSplit
@@ -41,7 +42,6 @@ ESC50_CLASS_MAP = {
     "laughing": "human",
     "coughing": "human",
     "clapping": "human",
-    "snoring": "human",
     "sneezing": "human",
     "chirping_birds": "forest",
     "insects": "forest",
@@ -166,25 +166,84 @@ def split_by_group(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def augment_train_segment(seg: np.ndarray, forest_pool: list[np.ndarray], rng: np.random.Generator) -> list[np.ndarray]:
+    """Generate realistic forest-domain augmentations for minority/threat training segments."""
+    augmented = []
+    # 1. Circular time shift (teaches shift-invariance for gunshots & transient sounds)
+    shift = int(rng.integers(int(0.1 * len(seg)), int(0.6 * len(seg))))
+    augmented.append(np.roll(seg, shift).astype(np.float32))
+
+    # 2. Slight speed/pitch perturbation (±4%)
+    rate = float(rng.choice([0.96, 1.04]))
+    idx = np.linspace(0, len(seg) - 1, int(len(seg) / rate))
+    warped = np.interp(idx, np.arange(len(seg)), seg)
+    if len(warped) < len(seg):
+        padded = np.zeros_like(seg)
+        padded[: len(warped)] = warped
+        warped = padded
+    else:
+        warped = warped[: len(seg)]
+    augmented.append(warped.astype(np.float32))
+
+    # 3. Mix with random forest ambient background at +10 to +18 dB SNR
+    if forest_pool:
+        bg = forest_pool[int(rng.integers(0, len(forest_pool)))]
+        snr_db = float(rng.uniform(10.0, 18.0))
+        sig_rms = float(np.sqrt(np.mean(seg ** 2))) + 1e-6
+        bg_rms = float(np.sqrt(np.mean(bg ** 2))) + 1e-6
+        scale = sig_rms / (bg_rms * (10.0 ** (snr_db / 20.0)))
+        mixed = seg + bg * scale
+        peak = float(np.max(np.abs(mixed)))
+        if peak > 1e-6:
+            mixed = mixed / peak
+        augmented.append(mixed.astype(np.float32))
+
+    return augmented
+
+
 def export_segments(df: pd.DataFrame) -> None:
+    import shutil
+    if DATASET_DIR.exists():
+        shutil.rmtree(DATASET_DIR)
+
     for split in ("train", "validation", "test"):
         for cls in CLASSES:
             (DATASET_DIR / split / cls).mkdir(parents=True, exist_ok=True)
 
     counts = {s: {c: 0 for c in CLASSES} for s in ("train", "validation", "test")}
+    train_forest_pool: list[np.ndarray] = []
+    train_augment_candidates: list[tuple[str, str, np.ndarray]] = []
 
-    for idx, row in tqdm(df.iterrows(), total=len(df), desc="Preprocessing segments"):
+    for _, row in tqdm(df.iterrows(), total=len(df), desc="Preprocessing segments"):
         try:
             y = load_audio_mono_16k(row["path"], sr=TARGET_SR)
-            segs = segment_audio(y)
+            segs = segment_audio(y, min_rms=0.008)
             stem = Path(row["path"]).stem
             for seg_i, seg in enumerate(segs):
                 out_name = f"{stem}_seg{seg_i:02d}.wav"
                 out_path = DATASET_DIR / row["split"] / row["label"] / out_name
                 sf.write(out_path, seg, TARGET_SR)
                 counts[row["split"]][row["label"]] += 1
+
+                if row["split"] == "train":
+                    if row["label"] == "forest":
+                        train_forest_pool.append(seg)
+                    elif row["label"] in ("chainsaw", "gunshot"):
+                        train_augment_candidates.append((row["label"], f"{stem}_seg{seg_i:02d}", seg))
         except Exception as exc:
             print(f"[WARN] Skipped {row['path']}: {exc}")
+
+    # Balance minority threat classes (chainsaw & gunshot) on train split ONLY
+    rng = np.random.default_rng(42)
+    for cls, base_name, seg in tqdm(train_augment_candidates, desc="Augmenting chainsaw/gunshot"):
+        repeats = 3 if cls == "gunshot" else 2
+        for rep in range(repeats):
+            augs = augment_train_segment(seg, train_forest_pool, rng)
+            for aug_i, aug_seg in enumerate(augs):
+                out_name = f"{base_name}_aug{rep}_{aug_i}.wav"
+                out_path = DATASET_DIR / "train" / cls / out_name
+                sf.write(out_path, aug_seg, TARGET_SR)
+                counts["train"][cls] += 1
 
     print("\n=== Dataset Segment Summary ===")
     for split, cls_counts in counts.items():

@@ -1,5 +1,6 @@
 {
-  "model_version": "ecosentry-audio-v1",
+  "model_version": "ecosentry-audio-v2",
+  "architecture": "yamnet_transfer_head",
   "classes": [
     "chainsaw",
     "gunshot",
@@ -10,5 +11,5 @@
   ],
   "sample_rate": 16000,
   "window_samples": 15600,
-  "default_threshold": 0.65
+  "default_threshold": 0.45
 }

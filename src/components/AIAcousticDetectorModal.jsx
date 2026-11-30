@@ -134,6 +134,7 @@ export default function AIAcousticDetectorModal({
       chainsaw: '/samples/chainsaw.wav',
       vehicle: '/samples/vehicle.wav',
       human: '/samples/human_footsteps.wav',
+      gunshot: '/samples/gunshot.wav',
       forest: '/samples/forest_birds.wav'
     }
     const url = sampleFiles[kind]

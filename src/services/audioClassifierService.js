@@ -18,7 +18,7 @@ export const AUDIO_CLASSES = ['chainsaw', 'gunshot', 'vehicle', 'human', 'forest
 export const THREAT_CLASSES = new Set(['chainsaw', 'gunshot', 'vehicle', 'human'])
 export const TARGET_SAMPLE_RATE = 16000
 export const YAMNET_WINDOW_SAMPLES = 15600 // 0.975s at 16 kHz
-export const DEFAULT_CONFIDENCE_THRESHOLD = 0.65
+export const DEFAULT_CONFIDENCE_THRESHOLD = 0.45
 
 const YAMNET_TFJS_URL = 'https://tfhub.dev/google/tfjs-model/yamnet/tfjs/1'
 const CUSTOM_HEAD_URL = '/models/ecosentry-audio-v1/model.json'
@@ -211,7 +211,7 @@ export async function classifyAudioRecording(blobOrFile, options = {}) {
   const threshold = Number(options.confidenceThreshold ?? DEFAULT_CONFIDENCE_THRESHOLD)
   const preprocessed = await preprocessAudioBlob(blobOrFile)
 
-  let classProbs = null
+  let classProbs
   let modelVersion = 'yamnet-audioset-zeroshot-v1'
 
   const yamnet = await getYamnetModel()
@@ -228,34 +228,71 @@ export async function classifyAudioRecording(blobOrFile, options = {}) {
     const embeddingsTensor =
       outputList.find((t) => t?.shape && t.shape[t.shape.length - 1] === 1024) || null
 
+    // Compute YAMNet's native 521-class AudioSet probabilities (peak-weighted for transients)
+    let blendedScores
+    if (scoresTensor.rank === 2) {
+      const maxFrameScores = scoresTensor.max(0)
+      const meanFrameScores = scoresTensor.mean(0)
+      blendedScores = maxFrameScores.mul(0.85).add(meanFrameScores.mul(0.15))
+      maxFrameScores.dispose()
+      meanFrameScores.dispose()
+    } else {
+      blendedScores = scoresTensor.clone()
+    }
+    const scores521 = await blendedScores.data()
+    blendedScores.dispose()
+    const audioSetProbs = mapAudioSetToEcoSentry(scores521)
+
     if (customHead && embeddingsTensor) {
-      const meanEmb = embeddingsTensor.rank === 2 ? embeddingsTensor.mean(0, true) : embeddingsTensor.reshape([1, 1024])
-      const headPred = customHead.predict(meanEmb)
-      const probsArr = await headPred.data()
-      meanEmb.dispose()
-      headPred.dispose()
+      // Run classifier head per-frame so brief transients (gunshots) & intermittent sounds aren't diluted
+      const emb2d = embeddingsTensor.rank === 2 ? embeddingsTensor : embeddingsTensor.reshape([1, 1024])
+      const framePreds = customHead.predict(emb2d)
+      let pooledPred
+      if (framePreds.rank === 2 && framePreds.shape[0] > 1) {
+        const maxPred = framePreds.max(0)
+        const meanPred = framePreds.mean(0)
+        pooledPred = maxPred.mul(0.85).add(meanPred.mul(0.15))
+        maxPred.dispose()
+        meanPred.dispose()
+      } else {
+        pooledPred = framePreds.reshape([framePreds.shape[framePreds.shape.length - 1]])
+      }
+      const probsArr = await pooledPred.data()
+      if (emb2d !== embeddingsTensor) emb2d.dispose()
+      framePreds.dispose()
+      pooledPred.dispose()
 
       const classes = customMetadata?.classes || AUDIO_CLASSES
-      classProbs = {}
+      const customProbs = {}
+      let customSum = 0
       classes.forEach((cls, idx) => {
-        classProbs[cls] = Number((probsArr[idx] || 0).toFixed(4))
+        const val = probsArr[idx] || 0
+        customProbs[cls] = val
+        customSum += val
       })
-      modelVersion = customMetadata?.model_version || 'ecosentry-audio-v1'
-    } else {
-      // Weight peak frame heavily so brief transient threats (gunshots) aren't diluted by silence
-      let blended
-      if (scoresTensor.rank === 2) {
-        const maxFrameScores = scoresTensor.max(0)
-        const meanFrameScores = scoresTensor.mean(0)
-        blended = maxFrameScores.mul(0.85).add(meanFrameScores.mul(0.15))
-        maxFrameScores.dispose()
-        meanFrameScores.dispose()
-      } else {
-        blended = scoresTensor.clone()
+      const normCustom = customSum > 1e-6 ? customSum : 1
+
+      // Primary fine-tuned EcoSentry head (0.90) + light AudioSet prior (0.10),
+      // with transient gunshot safeguard when AudioSet detects strong gunfire (>= 0.70).
+      classProbs = {}
+      let finalSum = 0
+      for (const cls of AUDIO_CLASSES) {
+        const cProb = (customProbs[cls] || 0) / normCustom
+        const aProb = audioSetProbs[cls] || 0
+        let blendedVal = 0.90 * cProb + 0.10 * aProb
+        if (cls === 'gunshot' && aProb >= 0.70) {
+          blendedVal = Math.max(blendedVal, 0.50 * cProb + 0.50 * aProb)
+        }
+        classProbs[cls] = blendedVal
+        finalSum += blendedVal
       }
-      const scores521 = await blended.data()
-      blended.dispose()
-      classProbs = mapAudioSetToEcoSentry(scores521)
+      const normFinal = finalSum > 1e-6 ? finalSum : 1
+      for (const cls of AUDIO_CLASSES) {
+        classProbs[cls] = Number((classProbs[cls] / normFinal).toFixed(4))
+      }
+      modelVersion = `${customMetadata?.model_version || 'ecosentry-audio-v2'}+audioset`
+    } else {
+      classProbs = audioSetProbs
     }
 
     outputList.forEach((t) => t?.dispose?.())
