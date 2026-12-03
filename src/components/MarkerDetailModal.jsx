@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import {
   X,
-  MapPin,
-  Clock,
   Radio,
   Camera,
   ShieldAlert,
   Activity,
   CheckCircle,
   CheckCircle2,
-  AlertTriangle,
   Info,
   Power,
   Move,
@@ -76,7 +73,7 @@ export default function MarkerDetailModal({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [selectedItem, onClose])
 
-  if (!selectedItem) return null
+  if (!selectedItem || !selectedItem.data) return null
 
   const { itemType, data } = selectedItem
 
@@ -397,7 +394,7 @@ export default function MarkerDetailModal({
                   </span>
                 </div>
                 <div className="meta-field">
-                  <span className="lbl">Battery & Solar</span>
+                  <span className="lbl">Battery &amp; Solar</span>
                   <span className="val" style={{ fontFamily: 'var(--font-mono)' }}>
                     {data.battery}% {data.solarCharging ? '(Solar Active)' : '(Battery Reserve)'}
                   </span>
@@ -422,7 +419,6 @@ export default function MarkerDetailModal({
           <div className="modal-dialog-footer">
             {itemType === 'event' && !isEditing && (
               <>
-                {/* Reposition Action */}
                 <button
                   className="btn-action-sm"
                   onClick={() => {
@@ -435,7 +431,6 @@ export default function MarkerDetailModal({
                   <span>Reposition</span>
                 </button>
 
-                {/* Edit Action */}
                 <button
                   className="btn-action-sm"
                   onClick={startEditing}
@@ -445,7 +440,6 @@ export default function MarkerDetailModal({
                   <span>Edit</span>
                 </button>
 
-                {/* Delete Action (Manual incidents) */}
                 {data.isManual && (
                   <button
                     className="btn-action-sm danger"
@@ -462,7 +456,6 @@ export default function MarkerDetailModal({
                   </button>
                 )}
 
-                {/* Acknowledge Action */}
                 {data.status === 'active' && (
                   <button
                     className="btn-action-sm primary-ack"
@@ -476,7 +469,6 @@ export default function MarkerDetailModal({
                   </button>
                 )}
 
-                {/* Resolve Action */}
                 {data.status === 'acknowledged' && (
                   <button
                     className="btn-action-sm primary-resolve"

@@ -18,6 +18,7 @@ import SettingsView from './components/SettingsView'
 import MarkerDetailModal from './components/MarkerDetailModal'
 import TacticalRoutingView from './components/tactical/TacticalRoutingView'
 import { recordThreatAlert } from './services/dbService'
+import RangerAssistant from './components/RangerAssistant'
 
 import {
   DEFAULT_COMMUNICATION_RANGE,
@@ -764,7 +765,7 @@ export default function App() {
       })
     }
   }
-
+ 
   const handleDeleteIncident = (eventId) => {
     setEvents((prev) => prev.filter((e) => e.id !== eventId))
     if (selectedItem?.data?.id === eventId) {
@@ -816,7 +817,6 @@ export default function App() {
     URL.revokeObjectURL(url)
   }
 
-    // 👇 PASTE THE SHIELD BLOCKS DIRECTLY HERE (Right above the return statement):
   if (loading) {
     return (
       <div className="ecosentry-init-loading-screen" role="status" aria-live="polite">
@@ -963,7 +963,7 @@ export default function App() {
 
               {/* 6. Restrained Enterprise Footer Disclaimer */}
               <footer className="overview-footer-disclaimer">
-                <span>EcoSentry Wildlife Intelligence Platform • Simulated telemetry & acoustic classifications for academic demonstration.</span>
+                <span>EcoSentry Wildlife Intelligence Platform • Simulated telemetry &amp; acoustic classifications for academic demonstration.</span>
                 <span className="footer-coords">Simulated Datum: WGS84 • 12.450°N, 76.140°E</span>
               </footer>
             </div>
@@ -1133,10 +1133,11 @@ export default function App() {
             onClick={() => setBaseDeliveryToast(null)}
             aria-label="Dismiss toast"
           >
-            ×
+            x
           </button>
         </div>
       )}
+
+      <RangerAssistant />
     </div>
-  )
-}
+  )}

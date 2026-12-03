@@ -1,0 +1,482 @@
+/* Collapsed Cute Anime Robot Launcher */
+.ranger-launcher-wrap {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ranger-launcher-bubble {
+  background: #0f172a;
+  color: #a7f3d0;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translateY(6px) scale(0.92);
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.ranger-launcher-wrap:hover .ranger-launcher-bubble {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ranger-robot-fab {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #10b981 0%, #064e3b 65%, #022c22 100%);
+  border: 2px solid #6ee7b7;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(16, 185, 129, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  animation: rangerPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    rangerIdlePop 2.8s ease-in-out 0.45s infinite;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.ranger-robot-fab:hover {
+  animation: none;
+  transform: scale(1.1) rotate(-4deg);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.6),
+    0 0 26px rgba(52, 211, 153, 0.6);
+}
+
+.ranger-robot-fab:active {
+  transform: scale(0.94);
+}
+
+.ranger-bot-eyes {
+  transform-origin: center;
+  animation: rangerBlink 4.2s infinite;
+}
+
+.ranger-bot-beacon {
+  animation: rangerPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes rangerPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) translateY(24px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rangerIdlePop {
+  0%, 100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  45% {
+    transform: translateY(-6px) scale(1.04) rotate(2deg);
+  }
+  55% {
+    transform: translateY(-6px) scale(1.04) rotate(-2deg);
+  }
+}
+
+@keyframes rangerBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes rangerPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Expanded Chat Panel */
+.ranger-assistant-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  top: auto;
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  max-height: 520px;
+  background: #0b121c;
+  color: #e2e8f0;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  border-radius: 16px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ranger-assistant-panel--pop {
+  animation: rangerWindowPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes rangerWindowPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(20px);
+    transform-origin: bottom right;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    transform-origin: bottom right;
+  }
+}
+
+.ranger-assistant-panel *,
+.ranger-assistant-panel *::before,
+.ranger-assistant-panel *::after {
+  box-sizing: border-box;
+}
+
+/* Header */
+.ranger-assistant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(90deg, #064e3b, #0f172a);
+  border-bottom: 1px solid #1e293b;
+  flex-shrink: 0;
+}
+
+.ranger-header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ranger-assistant-header h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.ranger-assistant-header span {
+  display: block;
+  font-size: 0.72rem;
+  color: #6ee7b7;
+}
+
+.ranger-toggle-btn {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.ranger-toggle-btn:hover {
+  background: #334155;
+  border-color: #10b981;
+}
+
+/* Quick Prompts */
+.ranger-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+  flex-shrink: 0;
+}
+
+.ranger-quick-prompts button {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ranger-quick-prompts button:hover:not(:disabled) {
+  background: #064e3b;
+  border-color: #10b981;
+  color: #ecfdf5;
+}
+
+.ranger-quick-prompts button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Message Feed */
+.ranger-messages {
+  flex: 1;
+  min-height: 140px;
+  max-height: 270px;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #0b121c;
+}
+
+.ranger-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ranger-messages::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+.ranger-msg {
+  max-width: 88%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ranger-msg--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.ranger-msg--assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.ranger-msg-role {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  padding: 0 4px;
+}
+
+.ranger-msg-body {
+  word-break: break-word;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  padding: 9px 12px;
+  border-radius: 12px;
+}
+
+.ranger-md-line {
+  min-height: 1.15em;
+}
+
+.ranger-md-spacer {
+  height: 6px;
+}
+
+.ranger-md-heading {
+  font-weight: 700;
+  color: #6ee7b7;
+  margin: 4px 0 2px;
+}
+
+.ranger-md-heading--h1 {
+  font-size: 0.98rem;
+}
+
+.ranger-md-heading--h2 {
+  font-size: 0.92rem;
+}
+
+.ranger-md-heading--h3 {
+  font-size: 0.86rem;
+}
+
+.ranger-md-bold {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.ranger-md-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  background: rgba(15, 23, 42, 0.85);
+  color: #67e8f9;
+  border: 1px solid rgba(103, 232, 249, 0.25);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+.ranger-msg--user .ranger-msg-body {
+  background: #059669;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.ranger-msg--assistant .ranger-msg-body {
+  background: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  border-bottom-left-radius: 4px;
+}
+
+.ranger-msg--loading {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: #34d399;
+}
+
+/* Error Banner */
+.ranger-error {
+  margin: 0 12px 8px;
+  padding: 7px 10px;
+  background: rgba(127, 29, 29, 0.75);
+  border: 1px solid #ef4444;
+  border-radius: 8px;
+  color: #fecaca;
+  font-size: 0.76rem;
+  flex-shrink: 0;
+}
+
+/* Input Bar */
+.ranger-input-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #0f172a;
+  border-top: 1px solid #1e293b;
+  flex-shrink: 0;
+}
+
+.ranger-input-form input {
+  flex: 1;
+  min-width: 0;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.ranger-input-form input:focus {
+  border-color: #10b981;
+}
+
+.ranger-input-form input::placeholder {
+  color: #94a3b8;
+}
+
+.ranger-input-form button {
+  background: #10b981;
+  color: #022c22;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ranger-input-form button:hover:not(:disabled) {
+  background: #34d399;
+}
+
+.ranger-input-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ranger-alert-link {
+  display: inline;
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ranger-alert-link:hover {
+  background: rgba(16, 185, 129, 0.32);
+  color: #ecfdf5;
+  border-color: #34d399;
+}
+
+.ranger-incident-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 2px;
+}
+
+.ranger-incident-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.ranger-incident-chip {
+  background: #132a24;
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ranger-incident-chip:hover {
+  background: #059669;
+  color: #ffffff;
+  border-color: #34d399;
+}
+
+.ranger-md-italic {
+  font-style: italic;
+  color: #cbd5e1;
+}
