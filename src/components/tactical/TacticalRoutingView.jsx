@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { Mail, AlertTriangle, Cpu } from 'lucide-react'
+import { formatLocalTimestamp } from '../../utils/timeUtils'
 
 import TacticalCanvas from './TacticalCanvas.jsx'
 import TacticalTopOverlay from './TacticalTopOverlay.jsx'
@@ -313,7 +314,7 @@ export default function TacticalRoutingView({
         const gridY = Math.max(0, Math.min(100, hit.z + 50))
         const detectedZone = getZoneFromGridCoords(gridX, gridY)
         const latLng = gridToSimulatedLatLng(gridX, gridY)
-        const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19)
+        const timestamp = formatLocalTimestamp()
 
         const newIncident = {
           id: `EVT-TAC-${Date.now().toString().slice(-6)}`,

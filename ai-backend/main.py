@@ -1,13 +1,15 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from ranger.assistant import ask_ranger_assistant
+from ranger.assistant import ask_ranger_assistant, clear_assistant_cache
+from ranger.retrieval import clear_retrieval_cache
 
 app = FastAPI(title="EcoSentry AI Ranger Assistant")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -28,6 +30,13 @@ class ChatRequest(BaseModel):
 @app.get("/api/health")
 def health():
     return {"status": "running"}
+
+
+@app.post("/api/cache/invalidate")
+def invalidate_cache():
+    clear_retrieval_cache()
+    clear_assistant_cache()
+    return {"status": "cache_cleared"}
 
 
 @app.post("/api/assistant/chat")

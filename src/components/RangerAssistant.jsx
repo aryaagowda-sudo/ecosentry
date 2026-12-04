@@ -340,16 +340,15 @@ export default function RangerAssistant({ onSelectIncident }) {
             </div>
             <div className="ranger-msg-body">{renderFormattedMessage( msg.content, onSelectIncident)}</div>
 
-            {/* Add this chip bar right below the message content: */}
             {msg.incidentIds && msg.incidentIds.length > 0 && (
-              <div className="referenced-alerts-bar">
-                <span className="referenced-label">Referenced Alerts:</span>
+              <div className="ranger-incident-chips">
+                <span className="ranger-incident-label">Referenced Alerts:</span>
                 {msg.incidentIds.map((id) => (
                   <button
                     key={id}
                     type="button"
                     onClick={() => onSelectIncident?.(id)}
-                    className="alert-chip"
+                    className="ranger-incident-chip"
                   >
                     #{id.slice(0, 8)}
                   </button>

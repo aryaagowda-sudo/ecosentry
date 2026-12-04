@@ -6,6 +6,7 @@
  */
 
 import { SIMULATED_ZONES, ANIMAL_TRAILS, INITIAL_SENSORS, INITIAL_EVENTS } from '../data/mockData'
+import { formatLocalTimestamp } from '../utils/timeUtils'
 
 /**
  * Fetch initial mock sensors (can be replaced by `fetch('/api/sensors')` later)
@@ -190,8 +191,7 @@ export function generateRandomDemoIncident(sensors) {
 
   const chosen = templates[Math.floor(Math.random() * templates.length)]
   const id = `EVT-2026-${Math.floor(110 + Math.random() * 890)}`
-  const now = new Date()
-  const timeStr = now.toISOString().replace('T', ' ').substring(0, 19)
+  const timeStr = formatLocalTimestamp()
 
   return {
     id,

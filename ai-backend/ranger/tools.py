@@ -2,7 +2,7 @@ from typing import Any
 from ranger import retrieval
 
 
-def fetch_active_incidents(limit: int = 20) -> list[dict[str, Any]]:
+def fetch_active_incidents(limit: int = 100) -> list[dict[str, Any]]:
     """Retrieve currently UNRESOLVED threat alerts from EcoSentry."""
     return retrieval.get_active_incidents(limit=limit)
 
@@ -10,7 +10,7 @@ def fetch_active_incidents(limit: int = 20) -> list[dict[str, Any]]:
 def fetch_incidents_by_location_or_node(
     location: str | None = None,
     node_id: str | None = None,
-    limit: int = 20,
+    limit: int = 100,
 ) -> list[dict[str, Any]]:
     """Retrieve threat alerts filtered by location name and/or node_id."""
     return retrieval.get_incidents_by_location_or_node(
@@ -30,7 +30,13 @@ def fetch_audio_analysis(alert_id: str) -> dict[str, Any] | None:
     return retrieval.get_audio_analysis(alert_id=alert_id)
 
 
+def fetch_incident_summary() -> dict[str, Any]:
+    """Retrieve exact database-wide threat alert counts and breakdowns (total_alerts, by_status, by_threat_type, by_location, by_sensor_id, average_confidence). Always use this for counts, distributions, or most-common questions."""
+    return retrieval.get_incident_summary()
+
+
 RANGER_TOOLS = [
+    fetch_incident_summary,
     fetch_active_incidents,
     fetch_incidents_by_location_or_node,
     fetch_node_status,

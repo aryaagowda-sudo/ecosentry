@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { formatLocalTimestamp } from '../utils/timeUtils'
 import {
   Sliders,
   Bell,
@@ -87,7 +88,7 @@ export default function SettingsView({
       zoneName: 'Zone 1: North Canopy Reserve',
       zoneId: 'zone-1',
       coordinates: { x: 50.0, y: 50.0, simulatedLat: 12.4588, simulatedLng: 76.1339 },
-      timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      timestamp: formatLocalTimestamp(),
       timeAgo: 'Just now',
       description: 'This is a test notification generated from EcoSentry Settings to verify EmailJS browser integration.'
     }

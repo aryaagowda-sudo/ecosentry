@@ -17,7 +17,13 @@ import AnalyticsView from './components/AnalyticsView'
 import SettingsView from './components/SettingsView'
 import MarkerDetailModal from './components/MarkerDetailModal'
 import TacticalRoutingView from './components/tactical/TacticalRoutingView'
-import { recordThreatAlert } from './services/dbService'
+import {
+  fetchThreatAlerts,
+  mapDbAlertToEvent,
+  recordThreatAlert,
+  updateThreatAlertStatus
+} from './services/dbService'
+import { formatLocalTimestamp, formatLocalDate } from './utils/timeUtils'
 import RangerAssistant from './components/RangerAssistant'
 
 import {
@@ -141,8 +147,19 @@ export default function App() {
     testConnection();
   }, []);
 
-  // Centralized Application State
-  const [sensors, setSensors] = useState(INITIAL_SENSORS)
+  // Centralized Application State (persisted so sensor status doesn't reset)
+  const [sensors, setSensors] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ecosentry_sensors')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      }
+    } catch (e) {
+      console.warn('Failed to parse saved sensors:', e)
+    }
+    return INITIAL_SENSORS
+  })
 
   // Centralized Acoustic Mesh Sensors State (28 acoustic nodes)
   const [meshSensors, setMeshSensors] = useState(() =>
@@ -287,6 +304,40 @@ export default function App() {
   const [repositionTarget, setRepositionTarget] = useState(null) // Incident being moved on map
   const [focusTarget, setFocusTarget] = useState(null) // 3D Camera target for "View in 3D"
 
+  // Persist sensors to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('ecosentry_sensors', JSON.stringify(sensors))
+    } catch (e) {
+      console.warn('Failed to save sensors:', e)
+    }
+  }, [sensors])
+
+  // Sync persisted threat_alerts from Supabase on startup so DB state never resets
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+    let cancelled = false
+
+    async function syncAlertsFromDatabase() {
+      const dbRows = await fetchThreatAlerts()
+      if (cancelled || !Array.isArray(dbRows) || dbRows.length === 0) return
+
+      setEvents((prev) => {
+        const syncedDbEvents = dbRows.map((row) => mapDbAlertToEvent(row))
+        const preservedNonDbEvents = prev.filter(
+          (evt) => evt.category !== 'threat' && !evt.supabaseId
+        )
+
+        return [...syncedDbEvents, ...preservedNonDbEvents]
+      })
+    }
+
+    syncAlertsFromDatabase()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   // Persist events to localStorage
   useEffect(() => {
     try {
@@ -310,18 +361,38 @@ export default function App() {
     return calculateDashboardStats(sensors, events)
   }, [sensors, events])
 
-  // Acknowledge Action: Updates event status from 'active' to 'acknowledged'
+  // Acknowledge Action: Updates event status from 'active' to 'acknowledged' (and syncs to Supabase)
   const handleAcknowledge = (eventId) => {
+    let targetSupabaseId = null
     setEvents((prev) =>
-      prev.map((e) => (e.id === eventId ? { ...e, status: 'acknowledged' } : e))
+      prev.map((e) => {
+        if (e.id === eventId) {
+          targetSupabaseId = e.supabaseId || null
+          return { ...e, status: 'acknowledged' }
+        }
+        return e
+      })
     )
+    if (targetSupabaseId) {
+      updateThreatAlertStatus(targetSupabaseId, 'acknowledged')
+    }
   }
 
-  // Resolve Action: Updates event status to 'resolved'
+  // Resolve Action: Updates event status to 'resolved' (and syncs to Supabase)
   const handleResolve = (eventId) => {
+    let targetSupabaseId = null
     setEvents((prev) =>
-      prev.map((e) => (e.id === eventId ? { ...e, status: 'resolved' } : e))
+      prev.map((e) => {
+        if (e.id === eventId) {
+          targetSupabaseId = e.supabaseId || null
+          return { ...e, status: 'resolved' }
+        }
+        return e
+      })
     )
+    if (targetSupabaseId) {
+      updateThreatAlertStatus(targetSupabaseId, 'resolved')
+    }
   }
 
   // Sensor Disconnect / Reconnect Simulation Control
@@ -360,7 +431,7 @@ export default function App() {
         zoneId: target.zoneId,
         zoneName: target.zoneName,
         coordinates: target.coordinates,
-        timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        timestamp: formatLocalTimestamp(),
         timeAgo: 'Just now',
         confidence: null,
         priority: 'medium',
@@ -387,12 +458,19 @@ export default function App() {
     setEvents((prev) => [newInc, ...prev])
 
     // 🚀 3. PERSIST TO SUPABASE DATABASE HERE:
-    await recordThreatAlert({
+    const inserted = await recordThreatAlert({
       sensorId: newInc.sensorId || 'NODE-01',
       threatType: newInc.type || 'Chainsaw',
       confidence: newInc.confidence || 0.95,
       location: newInc.location || 'Grid Alpha'
     })
+    if (Array.isArray(inserted) && inserted[0]?.id) {
+      setEvents((prev) =>
+        prev.map((evt) =>
+          evt.id === newInc.id ? { ...evt, supabaseId: inserted[0].id } : evt
+        )
+      )
+    }
   }
 
   // Marker click from the 3D Forest Map
@@ -676,12 +754,19 @@ export default function App() {
     // 🚀 INSERT SUPABASE PERSISTENCE RIGHT HERE:
     // ==========================================
     try {
-      await recordThreatAlert({
+      const inserted = await recordThreatAlert({
         sensorId: incidentToSave.originatingSensorId || incidentToSave.nearestSensorId || 'NODE-01',
         threatType: incidentToSave.type || 'Poaching / Acoustic Threat',
         confidence: incidentToSave.confidence || 0.85,
         location: incidentToSave.location || `Grid X:${incidentToSave.coordinates?.x || 0}, Y:${incidentToSave.coordinates?.y || 0}`
       })
+      if (inserted?.[0]?.id) {
+        const dbId = inserted[0].id
+        incidentToSave = { ...incidentToSave, supabaseId: dbId }
+        setEvents((prev) =>
+          prev.map((e) => (e.id === incidentToSave.id ? { ...e, supabaseId: dbId } : e))
+        )
+      }
     } catch (dbErr) {
       console.error('Failed to sync threat alert to Supabase:', dbErr)
     }
@@ -810,7 +895,7 @@ export default function App() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `ecosentry-operations-summary-${new Date().toISOString().slice(0, 10)}.json`
+    link.download = `ecosentry-operations-summary-${formatLocalDate()}.json`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)

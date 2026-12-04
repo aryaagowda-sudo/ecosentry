@@ -23,6 +23,7 @@ import {
 
 import ForestCanvas from './ForestCanvas'
 import SimulatedForestMap from '../SimulatedForestMap' // Preserved 2D tactical view
+import { formatLocalTimestamp } from '../../utils/timeUtils'
 import IncidentToolbox from './IncidentToolbox'
 import AIAcousticDetectorModal from '../AIAcousticDetectorModal'
 import { getZoneFromGridCoords, gridToSimulatedLatLng } from './terrainHelper'
@@ -161,7 +162,7 @@ export default function ForestMapContainer({
         const gridY = hit.z + 50
         const detectedZone = getZoneFromGridCoords(gridX, gridY)
         const latLng = gridToSimulatedLatLng(gridX, gridY)
-        const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19)
+        const timestamp = formatLocalTimestamp()
 
         if (draggingItem.isReposition && draggingItem.originalEventId) {
           // Immediately update the repositioned incident

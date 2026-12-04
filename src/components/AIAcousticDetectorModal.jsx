@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { formatLocalTimestamp } from '../utils/timeUtils'
 import {
   Mic,
   Square,
@@ -250,7 +251,7 @@ export default function AIAcousticDetectorModal({
           y: Number(worldPos.y.toFixed(2)),
           z: Number(worldPos.z.toFixed(2))
         },
-        timestamp: aiResult.timestamp.replace('T', ' ').substring(0, 19),
+        timestamp: formatLocalTimestamp(aiResult.timestamp),
         timeAgo: 'Just now',
         confidence: aiResult.confidence,
         isManual: false,
