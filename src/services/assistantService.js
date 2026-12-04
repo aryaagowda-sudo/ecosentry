@@ -1,5 +1,6 @@
 const API_BASE_URL =
-  import.meta.env.VITE_AI_BACKEND_URL || "http://127.0.0.1:8000";
+  import.meta.env.VITE_AI_BACKEND_URL ||
+  (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
 
 const CLIENT_CACHE_TTL_MS = 20_000;
 const clientResponseCache = new Map();

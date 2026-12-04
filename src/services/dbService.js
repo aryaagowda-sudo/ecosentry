@@ -8,7 +8,8 @@ import {
 const ALERTS_CACHE_KEY = 'ecosentry_db_alerts_cache'
 const CACHE_TTL_MS = 30_000 // 30s fast cache TTL
 const AI_BACKEND_URL =
-  import.meta.env.VITE_AI_BACKEND_URL || 'http://127.0.0.1:8000'
+  import.meta.env.VITE_AI_BACKEND_URL ||
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')
 
 let memoryAlertsCache = {
   data: null,
