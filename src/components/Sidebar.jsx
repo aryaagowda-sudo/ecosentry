@@ -187,6 +187,18 @@ export default function Sidebar({ activeNav, setActiveNav, stats }) {
               <span className="nav-label">Settings</span>
             </div>
           </button>
+
+          <button
+            className={`nav-item ${activeNav === 'admin' ? 'active' : ''}`}
+            onClick={() => setActiveNav('admin')}
+            title="Platform Analytics, Security & Ops Admin"
+            aria-current={activeNav === 'admin' ? 'page' : undefined}
+          >
+            <div className="nav-item-left">
+              <Shield size={16} className="nav-item-icon" />
+              <span className="nav-label">Admin &amp; Ops</span>
+            </div>
+          </button>
         </div>
       </nav>
 

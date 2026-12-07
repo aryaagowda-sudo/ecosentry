@@ -15,6 +15,13 @@ import SensorManagementView from './components/SensorManagementView'
 import WildlifeDetectionsView from './components/WildlifeDetectionsView'
 import AnalyticsView from './components/AnalyticsView'
 import SettingsView from './components/SettingsView'
+import AdminDashboard from './components/admin/AdminDashboard'
+import ConsentBanner from './components/ConsentBanner'
+import {
+  initWebVitalsCollection,
+  loadThirdPartyAnalytics,
+  trackPageView
+} from './services/telemetryService'
 import MarkerDetailModal from './components/MarkerDetailModal'
 import TacticalRoutingView from './components/tactical/TacticalRoutingView'
 import {
@@ -314,6 +321,17 @@ export default function App() {
   }, [sensors])
 
   // Sync persisted threat_alerts from Supabase on startup so DB state never resets
+  useEffect(() => {
+    initWebVitalsCollection()
+    loadThirdPartyAnalytics()
+  }, [])
+
+  useEffect(() => {
+    if (session) {
+      trackPageView(activeNav)
+    }
+  }, [activeNav, session])
+
   useEffect(() => {
     if (!isSupabaseConfigured) return
     let cancelled = false
@@ -1190,6 +1208,13 @@ export default function App() {
               />
             </div>
           )}
+
+          {/* TAB: PLATFORM & OPS ADMIN */}
+          {activeNav === 'admin' && (
+            <div className="es-page-enter">
+              <AdminDashboard currentRole={currentRole} />
+            </div>
+          )}
         </main>
       </div>
 
@@ -1224,5 +1249,6 @@ export default function App() {
       )}
 
       <RangerAssistant />
+      <ConsentBanner />
     </div>
   )}

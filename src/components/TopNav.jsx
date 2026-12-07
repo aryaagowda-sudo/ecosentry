@@ -22,7 +22,8 @@ const NAV_BREADCRUMBS = {
   wildlife: { section: 'Biodiversity monitoring', label: 'Wildlife sightings' },
   analytics: { section: 'Intelligence reporting', label: 'Operations analytics' },
   tactical: { section: 'Mesh intelligence', label: 'Tactical routing & swarm' },
-  settings: { section: 'System parameters', label: 'Surveillance calibration' }
+  settings: { section: 'System parameters', label: 'Surveillance calibration' },
+  admin: { section: 'Platform operations', label: 'Analytics, Security & Ops' }
 }
 
 export default function TopNav({
